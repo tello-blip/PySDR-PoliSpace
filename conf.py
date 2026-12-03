@@ -23,9 +23,9 @@ generate_gnuradioworld_list()
 extensions = [
     'sphinx.ext.mathjax',
     'sphinx.ext.autosectionlabel',
-    #'sphinxcontrib.tikz', #added for dutch
-    "sphinxcontrib.mermaid"
-] # NOTE YOU ALSO HAVE TO ADD NEW EXTENSIONS TO MAKEFILE!
+    'sphinxcontrib.tikz',
+    'sphinxcontrib.mermaid',
+]
 
 mathjax_path = "mathjax/tex-mml-chtml.js" # so that the textbook can work offline
 
@@ -72,7 +72,7 @@ release = u'0.1'
 
 # List of patterns, relative to source directory, that match files and
 # directories to ignore when looking for source files.
-exclude_patterns = ['_build', '.venv', 'index-fr.rst', 'content-fr/*', 'index-nl.rst', 'content-nl/*', 'index-ukraine.rst', 'content-ukraine/*', 'index-zh.rst', 'content-zh/*', 'index-es.rst', 'content-es/*', 'index-ja.rst', 'content-ja/*']
+exclude_patterns = ['_build', 'index-fr.rst', 'content-fr/*', 'index-nl.rst', 'content-nl/*', 'index-ukraine.rst', 'content-ukraine/*', 'index-zh.rst', 'content-zh/*', 'index-es.rst', 'content-es/*', 'index-ja.rst', 'content-ja/*']
 
 # The reST default role (used for this markup: `text`) to use for all
 # documents.
@@ -172,7 +172,15 @@ class PatchedHTMLTranslator(HTMLTranslator):
         if node.get('secnumber'):
             self.body.append(('%s' + self.secnumber_suffix) %
                              '.'.join(map(str, node['secnumber'])))
+def configure_build(app, config):
+    # Translated builds override exclude_patterns on the command line.
+    config.exclude_patterns.append('.venv*')
+    if config.master_doc == 'index-ukraine':
+        config.tikz_latex_preamble += r'\usepackage[russian]{babel}' + '\n'
+
+
 def setup(app):
+    app.connect('config-inited', configure_build)
     app.set_translator('html', PatchedHTMLTranslator)
     app.add_js_file('js/PhasedArrayVisualizer/js/index.js', loading_method='defer', type='module')
     app.add_js_file('js/PhasedArrayVisualizer/js/index-scenes.js', loading_method='defer', type='module')
@@ -272,10 +280,11 @@ html_show_sourcelink = False
 # Output file base name for HTML help builder.
 htmlhelp_basename = 'textbookdoc'
 
-# -- Options for LaTeX output, russian is needed for the ukrainian version to work
+# -- Options for TikZ and LaTeX output
+tikz_includegraphics_path = '_images'
+tikz_tikzlibraries = 'positioning,shapes,arrows,snakes'
 tikz_latex_preamble = r'''
 \usepackage{circuitikz}
-\usepackage[russian]{babel}
 '''
 
 latex_elements = {}

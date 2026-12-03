@@ -33,24 +33,33 @@ Note: on one machine I had to add `~/.local/bin` to PATH
 
 ### Windows
 
-Install pre-requisite software with:
+Install Python 3.11, [MiKTeX](https://miktex.org/howto/install-miktex), and the
+64-bit version of [Ghostscript](https://ghostscript.com/releases/gsdnld.html).
+Enable automatic installation of missing packages in MiKTeX. Add the MiKTeX
+and Ghostscript `bin` directories to `PATH` if the installers did not do so.
+Open a new PowerShell terminal in the repository and check that Sphinx's TikZ
+extension will be able to find both programs:
 
-1. From the Microsoft Store install Python 3.10 (3.8-3.12 is fine too if you already have it installed).
-1. In a PowerShell terminal (click start menu then type powershell, or open a terminal in VSCode) run `pip install sphinx sphinxcontrib-tikz patreon setuptools`
-1. `cd` to the directory you cloned PySDR
-
-Build the English version only using:
-
+```powershell
+Get-Command pdflatex.exe, gswin64.exe
 ```
-python -m sphinx.cmd.build -b html . _build
+
+Create the virtual environment and build the English HTML:
+
+```powershell
+py -3.11 -m venv .venv311
+.\.venv311\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv311\Scripts\python.exe -m sphinx.cmd.build -b html . _build
 ```
 
-The first time running this it might take a while because it has to download LaTeX packages.
+If `.venv311` already exists and its `python.exe` reports Python 3.11, start
+with the dependency installation command. The first build may take longer
+while MiKTeX downloads packages. Open `_build/content/filters.html` to check
+the rendered filter diagrams.
 
 Test the javascript part with the following to avoid CORS errors:
-```
-cd _build
-python -m http.server
+```powershell
+.\.venv311\Scripts\python.exe -m http.server --directory _build
 ```
 
 ## Creating a PDF Export
